@@ -131,7 +131,7 @@ ENV PKG_SYSREQS=false
 RUN Rscript -e "\
     cran <- c('tabula', 'tesselle', 'dimensio', 'tidypaleo', 'Bchron', \
               'geomorph', 'folio', 'isopleuros', 'yyjsonr', 'arkhe', \
-              'khroma', 'Morpho', 'ragnar'); \
+              'khroma', 'Morpho', 'ragnar', 'mall', 'ollamar'); \
     gh <- c(Momocs   = 'MomX/Momocs', \
             iptools  = 'hrbrmstr/iptools', \
             livecode = 'rundel/livecode'); \
@@ -234,12 +234,14 @@ RUN set -eux; \
     rm -rf /tmp/opencode-home
 
 # -------------------------------------------------------------------
-# Ollama (CPU only) with the embeddinggemma:300m model, for the
-# ARCHY 459 module 6 lab. Each student container runs its own server
+# Ollama (CPU only) with the embeddinggemma:300m model,
+# and llama3.2:3b (about 2 GB), called through the R package 
+# mall to extract place
+# names. Each student container runs its own server
 # on 127.0.0.1:11434; nothing starts it automatically, so run
 # `ollama serve` (Terminal) or start it from R when needed.
-# The model lives outside /home/jovyan so the home volume cannot hide
-# it. GPU libraries are deleted because the hub has no GPUs.
+# The models live outside /home/jovyan so the home volume cannot hide
+# them. GPU libraries are deleted because the hub has no GPUs.
 # Pin a different release with --build-arg OLLAMA_VERSION=0.40.13
 # -------------------------------------------------------------------
 ARG OLLAMA_VERSION=0.40.14
@@ -263,6 +265,7 @@ RUN set -eux; \
       sleep 1; \
     done; \
     HOME=/tmp/ollama-home ollama pull embeddinggemma:300m; \
+    HOME=/tmp/ollama-home ollama pull llama3.2:3b; \
     pkill ollama || true; \
     rm -rf /tmp/ollama-home /tmp/ollama-build.log; \
     chmod -R a+rX /opt/ollama; \
